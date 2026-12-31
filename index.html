@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Uma surpresa pra você</title>
-<meta name="claude:search" content="Página surpresa em português: tela escura com dois olhos e um botão. Ao tocar, a câmera frontal vira espelho com filtro de gatinho, miado de filhotes, letras exageradas e filhotes dançando uma coreografia. Filtro de câmera, cartão animado, meme fofo.">
+<meta name="claude:search" content="Página surpresa em português: ao abrir, pede a câmera frontal e vira espelho com filtro de gatinho, a palavra você com uma mão apontando, miados e filhotes dançando uma coreografia. Filtro de câmera, cartão animado, meme fofo.">
 <meta property="og:title" content="Uma surpresa pra você">
 <meta property="og:description" content="Abre com o som ligado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -17,22 +17,13 @@ html,body{height:100%;overflow:hidden;background:#0b0a09;color:#f3ead8;font:17px
 </head>
 <body>
 <style>
-#capa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:38px;padding:24px;text-align:center;background:#0b0a09}
-#olhos{width:min(62vw,270px);overflow:visible}
-#olhos g{transform-box:fill-box;transform-origin:center;animation:pisca 4.6s infinite}
-@keyframes pisca{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.04)}}
-#pupilas{animation:olha 7s infinite steps(1)}
-@keyframes olha{0%,100%{transform:translate(0,0)}35%{transform:translate(-7px,2px)}60%{transform:translate(8px,0)}80%{transform:translate(0,3px)}}
-#msg{font-size:19px;max-width:17em;min-height:2.9em;text-wrap:balance}
-#abrir,#fora{font:600 19px/1 system-ui,sans-serif;background:#f6b22e;color:#1a1208;border:0;border-radius:999px;padding:18px 44px;cursor:pointer;text-decoration:none}
-#abrir:active{transform:scale(.96)}
-#abrir:focus-visible,#fora:focus-visible{outline:3px solid #fff;outline-offset:4px}
-@media(prefers-reduced-motion:reduce){#olhos g,#pupilas{animation:none}}
+#capa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;background:#0b0a09}
+#msg{font-size:20px;max-width:17em;text-wrap:balance}
+#fora{font:600 19px/1 system-ui,sans-serif;background:#f6b22e;color:#1a1208;border-radius:999px;padding:18px 44px;text-decoration:none}
+#fora:focus-visible{outline:3px solid #fff;outline-offset:4px}
 </style>
 <main id="capa">
-  <svg id="olhos" viewBox="0 0 270 80" aria-hidden="true"><g><path d="M8 34Q52 -8 104 48Q52 78 8 34Z" fill="#f6b22e"/><path d="M262 34Q218 -8 166 48Q218 78 262 34Z" fill="#f6b22e"/><g id="pupilas" fill="#0b0a09"><ellipse cx="58" cy="37" rx="7" ry="21"/><ellipse cx="212" cy="37" rx="7" ry="21"/></g></g></svg>
-  <p id="msg" role="status">Tem alguma coisa aqui dentro.</p>
-  <button id="abrir">Abrir</button>
+  <p id="msg" role="status"></p>
   <a id="fora" hidden>Abrir no Chrome</a>
 </main>
 
@@ -45,6 +36,7 @@ html,body{height:100%;overflow:hidden;background:#0b0a09;color:#f3ead8;font:17px
 #t2{bottom:min(24.5vh,58vw);font-size:min(28.5vw,21vh,210px)}
 .mao{display:inline-block;height:.86em;margin-left:.12em;vertical-align:-.08em;filter:drop-shadow(0 0 .03em #fff) drop-shadow(0 0 .02em #fff) drop-shadow(0 .06em 0 #7a0f4d)}
 .d{position:absolute;bottom:-1.5vh;background-size:800% 600%;pointer-events:none}
+#som{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;translate:-50% 0;background:#fff;color:#7a0f4d;font-weight:700;border-radius:999px;padding:9px 18px;white-space:nowrap;pointer-events:none}
 .g{position:absolute;pointer-events:none;will-change:transform}
 </style>
 <section id="show" hidden aria-label="Espelho com filtro de gatinho. Toque para miar de novo.">
@@ -52,6 +44,7 @@ html,body{height:100%;overflow:hidden;background:#0b0a09;color:#f3ead8;font:17px
   <div class="t" id="t2" role="img" aria-label="você, com uma mão apontando para quem está vendo"></div>
   <div id="danca" aria-hidden="true"></div>
   <div id="gatos" aria-hidden="true"></div>
+  <p id="som" hidden>toca na tela pra ouvir</p>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js" async id="lib"></script>
@@ -245,7 +238,9 @@ function desenhar(t) {
 }
 
 /* ---------- a revelação ---------- */
-function miar() { audio.muted = false; audio.currentTime = 0; audio.play().catch(() => {}); tremeAte = performance.now() + 500; }
+function miar() { audio.muted = false; audio.currentTime = 0;
+  audio.play().then(() => $('som').hidden = true).catch(e => { if (e.name === 'NotAllowedError') $('som').hidden = false; }); // sem toque, alguns celulares seguram o som
+  tremeAte = performance.now() + 500; }
 let comecou = false;
 function revelar(f) {
   fonte = f; medir(); $('capa').hidden = true; $('show').hidden = false; miar();
@@ -254,9 +249,11 @@ function revelar(f) {
 }
 const UA = navigator.userAgent, emQuadro = window.top !== window, dentroDeApp = !emQuadro && /Instagram|FBAN|FBAV|; wv\)/.test(UA);
 function semCamera(e) { // sem entregar a surpresa
-  $('msg').textContent = e && e.name === 'NotReadableError' ? 'Ela está presa em outro aplicativo. Fecha e tenta de novo.'
-    : emQuadro ? 'Prévia do Claude: a câmera não abriu aqui. Cola o link na barra do Chrome.' : dentroDeApp ? 'Aqui ela não sai. Abre no navegador do celular.' : 'Ela se assustou. Toca de novo e deixa ela sair.';
-  if (dentroDeApp && /Android/.test(UA)) { $('fora').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`; $('fora').hidden = false; $('abrir').hidden = true; }
+  $('msg').textContent = e && e.name === 'NotReadableError' ? 'A câmera está presa em outro aplicativo. Fecha ele e toca na tela.'
+    : emQuadro ? 'Prévia do Claude: a câmera não abriu aqui. Abre o link no navegador.'
+    : dentroDeApp ? 'Aqui a câmera não abre. Abre no navegador do celular.'
+    : bloqueada ? 'A câmera está bloqueada. Libera no cadeado ao lado do endereço e toca na tela.' : 'Precisa da câmera. Toca na tela pra tentar de novo.';
+  if (dentroDeApp && /Android/.test(UA)) { $('fora').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`; $('fora').hidden = false; }
 }
 async function ligar() {
   const pedir = v => navigator.mediaDevices.getUserMedia({ video: v, audio: false });
@@ -264,20 +261,27 @@ async function ligar() {
   catch (e) { if (e.name !== 'OverconstrainedError' && e.name !== 'NotFoundError') throw e; rolo = await pedir(true); }
   video.srcObject = rolo; await video.play();
 }
-$('abrir').onclick = async () => {
-  audio.muted = true; audio.play().then(() => { if (!comecou) audio.pause(); }).catch(() => {}); // libera o som no iPhone
-  $('abrir').disabled = true; $('msg').textContent = 'Shhh…';
-  try { await ligar(); revelar(video); }
-  catch (e) { semCamera(e); }
-  $('abrir').disabled = false;
-};
+let pedindo = false, bloqueada = false;
+async function abrir() { // roda sozinho quando o link abre; se a pessoa negar, só pede de novo quando ela tocar
+  if (pedindo || comecou) return;
+  pedindo = true; $('msg').textContent = '';
+  const inicio = performance.now();
+  try {
+    await ligar();
+    await Promise.race([modelos, new Promise(r => setTimeout(r, 2500))]); // espera as orelhinhas, mas não muito
+    revelar(video);
+  } catch (e) { bloqueada = e.name === 'NotAllowedError' && performance.now() - inicio < 400; semCamera(e); }
+  pedindo = false;
+}
+$('capa').onclick = e => { if (e.target.id !== 'fora') abrir(); };
 $('show').onclick = () => { miar(); trocaEm = 1; };
 addEventListener('resize', () => fonte && medir());
 document.addEventListener('visibilitychange', () => { // câmera desliga quando a página sai da tela
   if (!rolo) return;
   if (document.hidden) { rolo.getTracks().forEach(x => x.stop()); audio.pause(); } else ligar().catch(() => {});
 });
-carregar();
+const modelos = carregar();
+abrir();
 }
 </script>
 </body>
