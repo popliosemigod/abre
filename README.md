@@ -11,3 +11,5 @@ Abre no celular, com o som ligado. (Se você veio parar aqui antes de abrir o li
 - A imagem da câmera fica no celular de quem abre. Nada é gravado nem enviado.
 
 Rastreio de rosto: [face-api](https://github.com/vladmandic/face-api) (MIT). Fonte: Modak (OFL).
+
+Miados: gravações CC0 de tuberatanka e philsapphire no Freesound, via [ESC-50](https://github.com/karolpiczak/ESC-50).
